@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Окна ЕМИАС</title>
+<meta name="theme-color" content="#1f6feb">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Окна ЕМИАС">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<link rel="icon" href="/icon-192.png">
+<link rel="stylesheet" href="/style.css">
+<script src="/app.js" defer></script>
+</head>
+<body>
+<main id="app">
+  <header><h1>Окна ЕМИАС</h1><span id="hdr-status" class="muted"></span></header>
+
+  <section id="login" hidden>
+    <h2>Вход</h2>
+    <form id="login-form">
+      <input id="password" type="password" autocomplete="current-password" placeholder="Пароль" required>
+      <button type="submit">Войти</button>
+      <p id="login-error" class="error"></p>
+    </form>
+  </section>
+
+  <div id="main" hidden>
+    <section id="install" class="card note" hidden>
+      <b>Установите на экран «Домой».</b> На iPhone уведомления приходят только приложению с экрана «Домой»:
+      нажмите <b>Поделиться</b> → <b>На экран «Домой»</b>, затем откройте «Окна ЕМИАС» с иконки и включите уведомления.
+    </section>
+
+    <section class="card">
+      <h2>Уведомления</h2>
+      <p id="push-status" class="muted"></p>
+      <div class="row">
+        <button id="push-enable">Включить уведомления</button>
+        <button id="push-test" class="secondary">Проверить</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>ЕМИАС</h2>
+      <p id="emias-status"></p>
+      <p id="emias-error" class="error"></p>
+      <div class="row">
+        <a class="button secondary" href="/connect">Вход в ЕМИАС</a>
+        <button id="check-now" class="secondary">Проверить сейчас</button>
+      </div>
+      <form id="identity-form" hidden>
+        <p>ЕМИАС не сообщил дату рождения — введите её (нужна для запросов к ЕМИАС):</p>
+        <div class="row"><input id="birth" type="date" required><button type="submit">Сохранить</button></div>
+      </form>
+    </section>
+
+    <section>
+      <h2>За чем следить</h2>
+      <p id="options-empty" class="muted" hidden>Направлений и записей пока не видно. Подключите вход в ЕМИАС и нажмите «Проверить сейчас».</p>
+      <div id="options"></div>
+    </section>
+
+    <section class="card">
+      <h2>Настройки</h2>
+      <label>Проверять раз в
+        <select id="interval">
+          <option value="30">30 секунд</option>
+          <option value="60">1 минуту</option>
+          <option value="120">2 минуты</option>
+          <option value="300">5 минут</option>
+          <option value="900">15 минут</option>
+        </select>
+      </label>
+      <p class="muted small">Чаще 30 секунд нельзя: так ЕМИАС не получает лишней нагрузки.</p>
+      <button id="logout" class="link">Выйти с этого устройства</button>
+    </section>
+  </div>
+</main>
+
+<template id="option-tpl">
+  <article class="card option">
+    <div class="opt-head">
+      <div>
+        <div class="opt-title"></div>
+        <div class="opt-meta muted small"></div>
+      </div>
+      <label class="switch"><input type="checkbox" class="f-enabled"><span></span></label>
+    </div>
+    <div class="opt-result small"></div>
+    <details class="opt-settings">
+      <summary>Условия</summary>
+      <div class="grid">
+        <label>Дата с<input type="date" class="f-dateFrom"></label>
+        <label>по<input type="date" class="f-dateTo"></label>
+        <label>Время с<input type="time" class="f-timeFrom" step="300"></label>
+        <label>до<input type="time" class="f-timeTo" step="300"></label>
+      </div>
+      <div class="weekdays">
+        <label><input type="checkbox" value="1">пн</label><label><input type="checkbox" value="2">вт</label>
+        <label><input type="checkbox" value="3">ср</label><label><input type="checkbox" value="4">чт</label>
+        <label><input type="checkbox" value="5">пт</label><label><input type="checkbox" value="6">сб</label>
+        <label><input type="checkbox" value="7">вс</label>
+      </div>
+      <label>Врач (фамилия; несколько — через запятую)<input type="text" class="f-doctor" placeholder="любой"></label>
+      <label>Адрес содержит (несколько — через запятую)<input type="text" class="f-address" placeholder="любой"></label>
+      <label class="inline f-earlier-wrap"><input type="checkbox" class="f-earlierOnly"> Только раньше текущей записи</label>
+      <label class="f-purpose-wrap">Цель визита
+        <select class="f-purpose">
+          <option value="">— выберите —</option>
+          <option value="61">Плохое самочувствие или боль</option>
+          <option value="63">Оформление документов</option>
+        </select>
+      </label>
+      <button class="f-save">Сохранить условия</button>
+    </details>
+  </article>
+</template>
+</body>
+</html>

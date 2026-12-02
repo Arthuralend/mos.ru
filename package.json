@@ -1,0 +1,18 @@
+{
+  "name": "emias-notifier",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Сервер, который следит за свободными окнами в ЕМИАС и присылает push-уведомления на телефон",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test test/*.test.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "web-push": "3.6.7"
+  }
+}

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Вход в ЕМИАС — Окна ЕМИАС</title>
+<link rel="apple-touch-icon" href="/icon-180.png">
+<link rel="stylesheet" href="/style.css">
+<script src="/connect.js" defer></script>
+</head>
+<body>
+<main>
+  <header><h1>Вход в ЕМИАС</h1><a href="/">← назад</a></header>
+
+  <section id="result" class="card" hidden></section>
+
+  <section id="login" class="card" hidden>
+    <p>Чтобы передать вход в ЕМИАС, введите пароль от этого сайта:</p>
+    <form id="login-form" class="row">
+      <input id="password" type="password" autocomplete="current-password" placeholder="Пароль" required>
+      <button type="submit">Продолжить</button>
+    </form>
+    <p id="login-error" class="error"></p>
+  </section>
+
+  <section class="card">
+    <h2>Как подключить (один раз)</h2>
+    <p>Сервер не умеет сам входить на mos.ru (там пароль и код из SMS). Поэтому вы входите сами, а закладка
+      передаёт серверу «ключ» этого входа. Пароль от mos.ru сервер не получает.</p>
+    <ol>
+      <li>Нажмите <b>Скопировать код закладки</b>.
+        <div class="row"><button id="copy">Скопировать код закладки</button></div>
+        <textarea id="bookmarklet" readonly rows="3"></textarea>
+      </li>
+      <li>В Safari откройте любую страницу, нажмите <b>Поделиться</b> → <b>Добавить закладку</b>, назовите её
+        <b>→ уведомления</b> и сохраните.</li>
+      <li>Откройте <b>Закладки</b> → <b>Изменить</b> → эту закладку и вместо адреса вставьте скопированный код.</li>
+      <li>Откройте в Safari <b>emias.info</b>, войдите через mos.ru, затем откройте <b>Закладки</b> и нажмите
+        <b>→ уведомления</b>. Откроется эта страница с надписью «Готово».</li>
+    </ol>
+    <p class="muted small">Когда вход закончится, придёт уведомление «нужно войти заново» — тогда просто повторите пункт 4.</p>
+  </section>
+
+  <details class="card">
+    <summary>Подключить с компьютера</summary>
+    <p>Войдите на emias.info в браузере на компьютере, откройте консоль разработчика (F12 → Console) и выполните:</p>
+    <textarea id="console-code" readonly rows="3"></textarea>
+    <p>Скопированный текст вставьте сюда:</p>
+    <textarea id="manual" rows="4" placeholder='{"access":"…","refresh":"…"}'></textarea>
+    <button id="manual-send">Отправить</button>
+  </details>
+</main>
+</body>
+</html>
