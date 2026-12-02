@@ -6,6 +6,7 @@
 set -euo pipefail
 
 DOMAIN="${1:-}"
+PORT_SET="${PORT:-}"
 PORT="${PORT:-8090}"
 APP_DIR=/opt/emias-notifier
 DATA_DIR=/var/lib/emias-notifier
@@ -48,6 +49,23 @@ if ! sudo -u emias DATA_DIR="$DATA_DIR" node -e 'const s=require(process.argv[1]
   say "Пароль для входа на сайт"
   sudo -u emias DATA_DIR="$DATA_DIR" node "$APP_DIR/scripts/set-password.js" </dev/tty
 fi
+
+say "Порт"
+# Порт мог быть занят другим приложением на сервере — тогда берём следующий свободный.
+# При повторном запуске оставляем порт, выбранный в прошлый раз.
+systemctl stop $SERVICE 2>/dev/null || true
+if [ -z "${PORT_SET:-}" ] && [ -f /etc/systemd/system/$SERVICE.service ] && [ "$PORT" = 8090 ]; then
+  OLD="$(sed -n 's/^Environment=PORT=//p' /etc/systemd/system/$SERVICE.service)"
+  [ -n "$OLD" ] && PORT="$OLD"
+fi
+port_busy() { ss -Hltn "sport = :$1" | grep -q .; }
+START_PORT="$PORT"
+while port_busy "$PORT"; do
+  PORT=$((PORT + 1))
+  [ "$PORT" -gt $((START_PORT + 100)) ] && die "не нашёл свободный порт после $START_PORT"
+done
+[ "$PORT" != "$START_PORT" ] && warn "порт $START_PORT занят другой программой, беру $PORT"
+echo "порт $PORT"
 
 say "Служба systemd"
 cat > /etc/systemd/system/$SERVICE.service <<EOF
@@ -121,7 +139,12 @@ fi
 
 say "Проверки"
 sleep 2
-if curl -fsS "http://127.0.0.1:$PORT/manifest.webmanifest" >/dev/null; then echo "сервер отвечает: да"; else warn "сервер не отвечает: journalctl -u $SERVICE -n 50"; fi
+if systemctl is-active --quiet $SERVICE && curl -fsS "http://127.0.0.1:$PORT/manifest.webmanifest" | grep -q 'Окна ЕМИАС'; then
+  echo "сервер отвечает: да"
+else
+  warn "служба не запустилась, последние строки журнала:"
+  journalctl -u $SERVICE -n 20 --no-pager || true
+fi
 CODE="$(curl -s -o /dev/null -w '%{http_code}' --max-time 15 https://emias.info/ || true)"
 if [ "$CODE" = 000 ]; then warn "emias.info с этого сервера недоступен — уведомления работать не будут"; else echo "emias.info отвечает: HTTP $CODE"; fi
 
